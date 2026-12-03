@@ -57,10 +57,17 @@ def picture_refusals(path: Path) -> list[str]:
 def main() -> int:
     here = Path(__file__).resolve().parent
     source = here / "entry.png"
+    if not source.is_file():
+        print(f"main.py: {source} is missing from the repository", file=sys.stderr)
+        return 1
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / "entry.png"
-    target.write_bytes(source.read_bytes())
+    data = source.read_bytes()
+    target.write_bytes(data)
+    size = picture_size(data)
+    if size is not None:
+        print(f"main.py: wrote {target} ({len(data):,} bytes, {size[0]}x{size[1]} pixels)")
     for line in picture_refusals(source):
         print(line, file=sys.stderr)
     return 0
